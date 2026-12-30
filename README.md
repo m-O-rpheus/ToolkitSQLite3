@@ -1,6 +1,6 @@
 # ToolkitSQLite3
 ## by Markus Jäger
-### Version 1.6.1
+### Version 1.6.2
 
 ---
 
@@ -531,7 +531,7 @@ This toolkit is designed to be predictable, readable, and boring — in the best
 
 ## Requirements
 - **PHP:** 8.3 or higher
-- **PHP extensions:** `sqlite3` with SQLite 3.38 or higher
+- **PHP extensions:** `sqlite3` with SQLite 3.37 or higher
 
 ---
 
@@ -553,6 +553,11 @@ ToolkitSQLite3-main
 ```
 
 ---
+
+#### Version 1.6.2 Changelog:
+- The minimum requirement is SQLite 3.37 (before: 3.38). `_created_at` and `_updated_at` get the Unix timestamp from `strftime()` instead of `unixepoch()`, which only exists since SQLite 3.38 (before: with SQLite 3.37, `row_upsert()` failed with "unknown function: unixepoch()"). The stored values are the same.
+- Tables of the versions 1.5.5 to 1.6.1 keep `unixepoch()` as the default of `_created_at` and `_updated_at`. With SQLite 3.38 or higher they stay usable. With SQLite 3.37 they must be created again, otherwise every `row_upsert()` still fails.
+- README: the section "Requirements" names SQLite 3.37.
 
 #### Version 1.6.1 Changelog:
 - Revised the complete changelog again: checked against the code changes of the commits, completed the entries 0.9, 0.92, 0.93, 0.94, 0.95, 0.97, 1.2, 1.4.7 and 1.5.8, added "No functional changes." to the purely formal versions 0.93, 0.94, 0.95, 1.2, 1.2.1, 1.4.7 and 1.5.8. No functional changes.

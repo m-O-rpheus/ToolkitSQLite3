@@ -361,7 +361,7 @@
 
 
 		// Creates the table if it does not exist.
-		// _created_at and _updated_at store the Unix timestamp as INTEGER (seconds, UTC, unixepoch() requires SQLite3 3.38).
+		// _created_at and _updated_at store the Unix timestamp as INTEGER (seconds, UTC, unixepoch() does not exist in SQLite3 3.37).
 		// Returns true, the table exists afterwards. Every SQLite3 error throws a RuntimeException.
 		public function table_add_ignore() : bool {
 
@@ -369,8 +369,8 @@
 				CREATE TABLE IF NOT EXISTS "{$this->tblnam}" (
 					"_id" INTEGER PRIMARY KEY AUTOINCREMENT,
 					"_slug" TEXT NOT NULL UNIQUE,
-					"_created_at" INTEGER NOT NULL DEFAULT (unixepoch()),
-					"_updated_at" INTEGER NOT NULL DEFAULT (unixepoch())
+					"_created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', 'now') AS INTEGER)),
+					"_updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', 'now') AS INTEGER))
 				) STRICT;
 			SQL);
 
@@ -556,7 +556,7 @@
 
 			$columns  = ['"_slug"'];
 			$params   = [':row_string'];
-			$clauses  = ['"_updated_at"=unixepoch()'];
+			$clauses  = ["\"_updated_at\"=CAST(strftime('%s', 'now') AS INTEGER)"];
 			$bindings = [':row_string' => $rowSlug];
 
 			foreach( $columnNameValuePair as $columnName => $columnValue ) {

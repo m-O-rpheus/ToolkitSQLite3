@@ -219,7 +219,7 @@
 
 		final public static function validate_sqlite_name_guard_clause( string $name ) : void {
 
-			if( strlen( $name ) > static::MAX_LENGTH || preg_match( '/^[a-z][a-z0-9_]*\z/', $name ) !== 1 ) {
+			if( strlen( $name ) > static::MAX_LENGTH || in_array( $name, ['rowid', 'oid'], true ) || preg_match( '/^[a-z][a-z0-9_]*\z/', $name ) !== 1 ) {
 
 				self::throw_invalid_sqlite_name();
 			}
@@ -287,7 +287,7 @@
 
 		private static function throw_invalid_sqlite_name() : never {
 
-			throw new RuntimeException( 'ToolkitSQLite3: Invalid SQLite3 table or column name. It must start with a lowercase letter and contain only lowercase letters, digits, or underscores, and be at most ' . static::MAX_LENGTH . ' characters long.' );
+			throw new RuntimeException( 'ToolkitSQLite3: Invalid SQLite3 table or column name. It must start with a lowercase letter and contain only lowercase letters, digits, or underscores, and be at most ' . static::MAX_LENGTH . ' characters long. The names rowid and oid are reserved by SQLite3.' );
 		}
 
 

@@ -1,6 +1,6 @@
 # ToolkitSQLite3
 ## by Markus Jäger
-### Version 1.6.2
+### Version 1.6.3
 
 ---
 
@@ -30,7 +30,7 @@ require 'ToolkitSQLite3.php';
 ---
 
 ## Basic Usage
-Table names must start with a lowercase letter and may only contain lowercase letters, numbers, or underscores. Additionally, they may be a maximum of 512 characters long (protected constant `MAX_LENGTH`, can be changed via class extension, late static binding).
+Table names must start with a lowercase letter and may only contain lowercase letters, numbers, or underscores. Additionally, they may be a maximum of 512 characters long (protected constant `MAX_LENGTH`, can be changed via class extension, late static binding). The names `rowid` and `oid` are not allowed.
 
 The constructor opens the database file (it is created if it does not exist). The table is stored with the prefix of the protected constant `TABLE_PREFIX` (default `'toolkitsqlite3_'`), e.g. `toolkitsqlite3_example_table`.
 
@@ -91,7 +91,7 @@ if( $db->table_delete_ignore() ) {
 ---
 
 ## Column Handling
-Column names must start with a lowercase letter, may only contain lowercase letters, numbers or underscores and may be at most 512 characters long (`MAX_LENGTH`, see above). Unlike in traditional database systems, a column has no fixed data type: the type is stored per value (SQLite3 dynamic typing).
+Column names must start with a lowercase letter, may only contain lowercase letters, numbers or underscores and may be at most 512 characters long (`MAX_LENGTH`, see above). The names `rowid` and `oid` are not allowed, because SQLite uses them for the internal row number (`_id`). Unlike in traditional database systems, a column has no fixed data type: the type is stored per value (SQLite3 dynamic typing).
 
 ### Check if a column exists
 ```php
@@ -496,7 +496,7 @@ If invalid parameters are detected, execution stops immediately with a clear err
 ### SQL injection
 SQL injection through the API is not possible: all values from user input (stored values, row slugs and WHERE values) are bound with prepared statements and therefore never become part of the SQL statement.
 
-Table and column names are validated and quoted, so every SQLite keyword (e.g. `order`, `select`, `where` or `null`) can be used as a name. The only exceptions are the column names `rowid` and `oid`: as long as no such column exists, SQLite reads them as the internal row number (`_id`) instead of throwing an error.
+Table and column names are validated and quoted, so every SQLite keyword (e.g. `order`, `select`, `where` or `null`) can be used as a name. The only exceptions are the names `rowid` and `oid`, they throw a `RuntimeException`.
 
 ---
 
@@ -553,6 +553,9 @@ ToolkitSQLite3-main
 ```
 
 ---
+
+#### Version 1.6.3 Changelog:
+- Breaking change: `rowid` and `oid` are no longer allowed as table or column names and throw a `RuntimeException`. SQLite uses these names for the internal row number: without an own column of this name, `row_upsert( 'post_1', ['rowid' => 50] )` changed the `_id` of the row.
 
 #### Version 1.6.2 Changelog:
 - The minimum requirement is SQLite 3.37 (before: 3.38). `_created_at` and `_updated_at` get the Unix timestamp from `strftime()` instead of `unixepoch()`, which only exists since SQLite 3.38 (before: with SQLite 3.37, `row_upsert()` failed with "unknown function: unixepoch()"). The stored values are the same.

@@ -1,6 +1,6 @@
 # ToolkitSQLite3
 ## by Markus Jäger
-### Version 1.6.5
+### Version 1.6.6
 
 ---
 
@@ -553,6 +553,9 @@ ToolkitSQLite3-main
 ```
 
 ---
+
+#### Version 1.6.6 Changelog:
+- Bugfix: if the constructor cannot change the journal mode for another reason than a lock (e.g. a read-only database file), the error is wrapped only once. The message no longer contains its beginning twice, and `getPrevious()` returns the original `SQLite3Exception`.
 
 #### Version 1.6.5 Changelog:
 - Bugfix: the constructor no longer throws "database is locked" if several processes open a new database file at the same time. If the journal mode cannot be changed because another connection has the file open, the current mode stays and a later access changes it. This also applies to a class extension with another `JOURNAL_MODE`. All other errors still throw a `RuntimeException`.

@@ -75,7 +75,8 @@
 						// Another connection has the file open. The current mode stays usable, a later access changes it.
 						if( !str_contains( $e->getMessage(), 'database is locked' ) ) {
 
-							self::throw_rethrow_sqlite_error( $e );
+							// No rethrow helper here: the outer catch already wraps the error, otherwise it would be wrapped twice.
+							throw $e;
 						}
 					}
 				}

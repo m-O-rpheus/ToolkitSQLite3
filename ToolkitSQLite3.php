@@ -860,12 +860,16 @@
 
 			$fnResult = '';
 
-			if( isset( $args['where'] ) && is_array( $args['where'] ) ) {
+			if( isset( $args['where'] ) ) {
 
-				if( !empty( $result = $this->select_buildWhere__renderTreeNode( $args['where'] ) ) ) {
+				if( is_array( $args['where'] ) ) {
 
-					$fnResult = 'WHERE ' . $result;
+					if( !empty( $result = $this->select_buildWhere__renderTreeNode( $args['where'] ) ) ) {
+
+						$fnResult = 'WHERE ' . $result;
+					}
 				}
+				else self::throw_where_all_predicate_empty();
 			}
 
 			/** @var string */

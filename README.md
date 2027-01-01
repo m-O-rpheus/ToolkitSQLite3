@@ -1,6 +1,6 @@
 # ToolkitSQLite3
 ## by Markus Jäger
-### Version 1.6.3
+### Version 1.6.4
 
 ---
 
@@ -279,7 +279,7 @@ $result = $db->select( [
 ```
 
 ### WHERE
-The where argument accepts a structured logical expression tree. A leaf that is no valid predicate throws a `RuntimeException`: an unknown operator, a binary predicate without `value` or with `'value' => null` (use `IS NULL`), an `IN` with an empty `values` list, or a `BETWEEN` whose `min` or `max` is missing or not scalar.
+The where argument accepts a structured logical expression tree. A value that is not an array (e.g. `'views = 1'`) throws a `RuntimeException`. A leaf that is no valid predicate throws a `RuntimeException`: an unknown operator, a binary predicate without `value` or with `'value' => null` (use `IS NULL`), an `IN` with an empty `values` list, or a `BETWEEN` whose `min` or `max` is missing or not scalar.
 
 Values compared with a reserved column (`value`, every entry of `values`, `min` and `max`) must have the type of the column: a `string` for `_slug` (bound as TEXT), an `int` for `_id`, `_created_at` and `_updated_at` (bound as INTEGER). Any other type (e.g. `_slug = 10`, `_id = '1'`, a `float` or `null` in an `IN` list) throws a `RuntimeException` ("Unsupported data type").
 
@@ -553,6 +553,9 @@ ToolkitSQLite3-main
 ```
 
 ---
+
+#### Version 1.6.4 Changelog:
+- Breaking change: `select()` throws a `RuntimeException` if `where` is not an array (e.g. `'where' => 'views = 1'`). Before, it was ignored without an error and all rows were returned.
 
 #### Version 1.6.3 Changelog:
 - Breaking change: `rowid` and `oid` are no longer allowed as table or column names and throw a `RuntimeException`. SQLite uses these names for the internal row number: without an own column of this name, `row_upsert( 'post_1', ['rowid' => 50] )` changed the `_id` of the row.

@@ -1,6 +1,6 @@
 # ToolkitSQLite3
 ## by Markus Jäger
-### Version 1.6.6
+### Version 1.6.7
 
 ---
 
@@ -553,6 +553,9 @@ ToolkitSQLite3-main
 ```
 
 ---
+
+#### Version 1.6.7 Changelog:
+- Bugfix: `columns_delete_ignore()` throws a `RuntimeException` if SQLite refuses to delete a column, e.g. because an index uses it. Before, it returned `true` although the column stayed. The class creates no index itself, so this only concerns databases that another program has changed.
 
 #### Version 1.6.6 Changelog:
 - Bugfix: if the constructor cannot change the journal mode for another reason than a lock (e.g. a read-only database file), the error is wrapped only once. The message no longer contains its beginning twice, and `getPrevious()` returns the original `SQLite3Exception`.

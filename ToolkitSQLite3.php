@@ -511,7 +511,7 @@
 				}
 				catch( SQLite3Exception $e ) {
 
-					if( !str_contains( $e->getMessage(), 'no such column' ) ) {
+					if( !str_starts_with( $e->getMessage(), 'no such column' ) ) {
 
 						self::throw_rethrow_sqlite_error( $e );
 					}

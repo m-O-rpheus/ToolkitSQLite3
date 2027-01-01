@@ -1,6 +1,6 @@
 # ToolkitSQLite3
 ## by Markus Jäger
-### Version 1.6.4
+### Version 1.6.5
 
 ---
 
@@ -458,7 +458,7 @@ Several processes (e.g. parallel requests) can use the same database file. Two p
 - `BUSY_TIMEOUT` (default `10000`): milliseconds to wait for the lock of another process before an operation fails with "database is locked".
 - `JOURNAL_MODE` (default `'WAL'`): with Write-Ahead Logging, readers do not block writers and vice versa. SQLite3 creates the files `*-wal` and `*-shm` next to the database file, so the folder must be writable. WAL does not work on network file systems, use e.g. `'DELETE'` there.
 
-The journal mode is stored permanently in the database file, so the constructor writes it only if it differs from the current mode (without the busy timeout). It can only be changed while no other connection has the file open: change `JOURNAL_MODE` for a new database, otherwise the constructor throws "database is locked".
+The journal mode is stored permanently in the database file, so the constructor writes it only if it differs from the current mode (without the busy timeout). It can only be changed while no other connection has the file open. Otherwise the current mode stays without an error, and a later access changes it.
 
 ```php
 class ToolkitSQLite3New extends ToolkitSQLite3 {
@@ -553,6 +553,9 @@ ToolkitSQLite3-main
 ```
 
 ---
+
+#### Version 1.6.5 Changelog:
+- Bugfix: the constructor no longer throws "database is locked" if several processes open a new database file at the same time. If the journal mode cannot be changed because another connection has the file open, the current mode stays and a later access changes it. This also applies to a class extension with another `JOURNAL_MODE`. All other errors still throw a `RuntimeException`.
 
 #### Version 1.6.4 Changelog:
 - Breaking change: `select()` throws a `RuntimeException` if `where` is not an array (e.g. `'where' => 'views = 1'`). Before, it was ignored without an error and all rows were returned.

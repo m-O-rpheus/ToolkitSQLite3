@@ -66,7 +66,18 @@
 				// The journal mode is stored permanently in the database file, so it is only changed if it differs.
 				if( strcasecmp( strval( $this->sqlite->querySingle( 'PRAGMA journal_mode;' ) ), static::JOURNAL_MODE ) !== 0 ) {
 
-					$this->sqlite->exec( 'PRAGMA journal_mode = ' . static::JOURNAL_MODE . ';' );
+					try {
+
+						$this->sqlite->exec( 'PRAGMA journal_mode = ' . static::JOURNAL_MODE . ';' );
+					}
+					catch( SQLite3Exception $e ) {
+
+						// Another connection has the file open. The current mode stays usable, a later access changes it.
+						if( !str_contains( $e->getMessage(), 'database is locked' ) ) {
+
+							self::throw_rethrow_sqlite_error( $e );
+						}
+					}
 				}
 			}
 			catch( Exception $e ) {
